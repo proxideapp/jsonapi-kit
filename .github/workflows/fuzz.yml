@@ -1,0 +1,37 @@
+name: Fuzz
+
+# Runs each fuzz target for ten minutes every week.
+# A failure uploads the input that caused it. See CONTRIBUTING.md.
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [lossless, typed, query]
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install nightly --profile minimal
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      # Writes the inputs of tests/robustness.rs to fuzz/corpus.
+      - run: cargo test --test robustness seed_fuzz_corpus -- --ignored
+      - run: cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=600 -dict=fuzz/jsonapi.dict
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-artifacts-${{ matrix.target }}
+          path: fuzz/artifacts

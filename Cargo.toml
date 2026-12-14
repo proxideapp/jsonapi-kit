@@ -1,0 +1,38 @@
+[package]
+name = "jsonapi-kit"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "JSON:API v1.1 document building, parsing, validation, and relationship resolution"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/proxideapp/jsonapi-kit"
+keywords = ["jsonapi", "json-api", "json", "serde", "api"]
+categories = ["web-programming", "encoding", "data-structures"]
+include = [
+    "src/**",
+    "docs/**",
+    "examples/**",
+    "benches/**",
+    "Cargo.toml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE-*",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = []
+preserve-order = ["serde_json/preserve_order"]
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+
+[dev-dependencies]
+proptest = "1.11.0"
+
+[[bench]]
+name = "throughput"
+harness = false
